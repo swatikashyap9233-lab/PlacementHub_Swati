@@ -1,0 +1,26 @@
+const GRAPHQL_URL =
+  import.meta.env.VITE_GRAPHQL_URL || 'http://localhost:4000/graphql';
+
+export async function graphqlRequest(query, variables = {}, token = '') {
+  const headers = {
+    'Content-Type': 'application/json',
+  };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(GRAPHQL_URL, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ query, variables }),
+  });
+
+  const result = await response.json();
+
+  if (result.errors && result.errors.length > 0) {
+    throw new Error(result.errors[0].message);
+  }
+
+  return result.data;
+}
