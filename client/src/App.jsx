@@ -10,6 +10,7 @@ import Login from './pages/Login';
 import PostJob from './pages/PostJob';
 import Profile from './pages/Profile';
 import { graphqlRequest } from './utils/graphqlClient';
+import { useTheme } from './utils/theme';
 
 const defaultProfile = {
   name: '',
@@ -221,7 +222,20 @@ function loadSavedApplications() {
   return [];
 }
 
+function loadSavedJobIds() {
+  try {
+    const saved = localStorage.getItem('placementhub_saved_jobs');
+    if (saved) {
+      return JSON.parse(saved);
+    }
+  } catch {
+    return [];
+  }
+  return [];
+}
+
 function App() {
+  const { theme, toggleTheme } = useTheme();
   const [token, setToken] = useState(
     () => localStorage.getItem('placementhub_token') || ''
   );
@@ -229,6 +243,7 @@ function App() {
   const [profile, setProfile] = useState(loadSavedProfile);
   const [jobs, setJobs] = useState(sampleJobs);
   const [applications, setApplications] = useState(loadSavedApplications);
+  const [savedJobIds, setSavedJobIds] = useState(loadSavedJobIds);
 
   useEffect(() => {
     async function loadJobs() {
@@ -392,21 +407,45 @@ function App() {
     setApplications((prev) => prev.filter((app) => app.jobId !== jobId));
   }
 
+  function handleToggleSaveJob(jobId) {
+    setSavedJobIds((prev) => {
+      const exists = prev.includes(jobId);
+      const updated = exists
+        ? prev.filter((id) => id !== jobId)
+        : [...prev, jobId];
+      localStorage.setItem('placementhub_saved_jobs', JSON.stringify(updated));
+      return updated;
+    });
+  }
+
   const profileKey = `${user ? user.id : 'guest'}-${profile.name}-${profile.cgpa}`;
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen bg-gray-50 text-gray-800 flex flex-col">
+      <div className="min-h-screen overflow-x-clip ambient-canvas text-ink flex flex-col">
         <Navbar
           title="PlacementHub"
           applicationCount={applications.length}
           user={user}
           onLogout={handleLogout}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
 
-        <main className="max-w-5xl w-full mx-auto px-4 py-8 flex-1">
+        <main className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-14 flex-1">
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route
+              path="/"
+              element={
+                <Home
+                  jobs={jobs}
+                  profile={profile}
+                  applications={applications}
+                  savedJobIds={savedJobIds}
+                  onToggleSaveJob={handleToggleSaveJob}
+                />
+              }
+            />
             <Route
               path="/jobs"
               element={
@@ -414,6 +453,8 @@ function App() {
                   jobs={jobs}
                   profile={profile}
                   applications={applications}
+                  savedJobIds={savedJobIds}
+                  onToggleSaveJob={handleToggleSaveJob}
                   onApplyJob={handleApplyJob}
                 />
               }
@@ -424,6 +465,7 @@ function App() {
                 <Profile
                   key={profileKey}
                   profile={profile}
+                  user={user}
                   onSaveProfile={handleSaveProfile}
                 />
               }
@@ -455,7 +497,7 @@ function App() {
           </Routes>
         </main>
 
-        <Footer />
+        <Footer user={user} />
       </div>
     </BrowserRouter>
   );

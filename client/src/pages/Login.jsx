@@ -1,4 +1,12 @@
 import { useState } from 'react';
+import {
+  AlertCircle,
+  ChevronDown,
+  Lock,
+  Mail,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { graphqlRequest } from '../utils/graphqlClient';
 
@@ -93,106 +101,144 @@ function Login({ onAuthSuccess }) {
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 max-w-md mx-auto">
-      <h2 className="text-2xl font-bold text-gray-900">
-        {isRegisterMode ? 'Create Account' : 'Login'}
-      </h2>
-      <p className="text-sm text-gray-600 mt-1">
-        {isRegisterMode
-          ? 'Register for PlacementHub to manage your profile and apply for jobs.'
-          : 'Sign in to your PlacementHub account.'}
-      </p>
+    <div className="max-w-md mx-auto py-4 animate-fade-in-up">
+      <div className="glass-card rounded-2xl p-6 sm:p-8">
+        {/* Mode Switcher */}
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl surface-track mb-6">
+          <button
+            type="button"
+            onClick={() => {
+              setIsRegisterMode(false);
+              setError('');
+            }}
+            className={`h-10 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+              !isRegisterMode
+                ? 'nav-pill-active'
+                : 'text-muted hover:text-[var(--text-primary)]'
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsRegisterMode(true);
+              setError('');
+            }}
+            className={`h-10 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+              isRegisterMode
+                ? 'nav-pill-active'
+                : 'text-muted hover:text-[var(--text-primary)]'
+            }`}
+          >
+            Register
+          </button>
+        </div>
 
-      {error && (
-        <p className="mt-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">
-          {error}
+        <h1 className="font-heading text-2xl font-bold text-ink">
+          {isRegisterMode ? 'Create your account' : 'Sign in to PlacementHub'}
+        </h1>
+        <p className="text-sm text-muted mt-1">
+          {isRegisterMode
+            ? 'Register to manage your student profile and apply for drives.'
+            : 'Enter your credentials to access your profile and applications.'}
         </p>
-      )}
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-        {isRegisterMode && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Full Name
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Swati"
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-            />
+        {error && (
+          <div className="mt-5 flex items-center gap-2.5 text-sm text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/25 rounded-xl px-4 py-3">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Email
-          </label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="student@college.edu"
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-          />
-        </div>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {isRegisterMode && (
+            <div>
+              <label className="block text-sm font-medium text-ink mb-1.5">
+                Full name
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Swati"
+                  className="w-full h-11 glass-input rounded-lg pl-10 pr-3.5 text-[15px]"
+                />
+              </div>
+            </div>
+          )}
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Password
-          </label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 6 characters"
-            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm"
-          />
-        </div>
-
-        {isRegisterMode && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Account Role
+            <label className="block text-sm font-medium text-ink mb-1.5">
+              Email address
             </label>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm bg-white"
-            >
-              <option value="student">Student</option>
-              <option value="admin">Placement Coordinator (Admin)</option>
-            </select>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@college.edu"
+                className="w-full h-11 glass-input rounded-lg pl-10 pr-3.5 text-[15px]"
+              />
+            </div>
           </div>
-        )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-blue-600 text-white text-sm font-medium py-2 rounded-md hover:bg-blue-700 cursor-pointer disabled:opacity-60"
-        >
-          {loading
-            ? 'Please wait...'
-            : isRegisterMode
-              ? 'Register'
-              : 'Login'}
-        </button>
-      </form>
+          <div>
+            <label className="block text-sm font-medium text-ink mb-1.5">
+              Password
+            </label>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 6 characters"
+                className="w-full h-11 glass-input rounded-lg pl-10 pr-3.5 text-[15px]"
+              />
+            </div>
+          </div>
 
-      <p className="mt-4 text-center text-sm text-gray-600">
-        {isRegisterMode ? 'Already have an account?' : "Don't have an account?"}{' '}
-        <button
-          type="button"
-          onClick={() => {
-            setIsRegisterMode(!isRegisterMode);
-            setError('');
-          }}
-          className="text-blue-600 font-medium hover:underline cursor-pointer"
-        >
-          {isRegisterMode ? 'Login' : 'Register'}
-        </button>
-      </p>
+          {isRegisterMode && (
+            <div>
+              <label className="block text-sm font-medium text-ink mb-1.5">
+                Account role
+              </label>
+              <div className="relative">
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  className="w-full h-11 glass-input appearance-none rounded-lg pl-3.5 pr-10 text-[15px] cursor-pointer"
+                >
+                  <option value="student">Student</option>
+                  <option value="admin">Placement Coordinator (Admin)</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full h-11 btn-primary text-sm font-semibold rounded-lg cursor-pointer disabled:opacity-60 mt-2"
+          >
+            {loading
+              ? 'Please wait...'
+              : isRegisterMode
+                ? 'Create Account'
+                : 'Sign In'}
+          </button>
+        </form>
+
+        <div className="mt-6 pt-4 border-t border-hairline flex items-center justify-center gap-2 text-xs text-muted">
+          <ShieldCheck className="w-4 h-4 text-accent" />
+          <span>Campus Portal • Secured with JWT authentication</span>
+        </div>
+      </div>
     </div>
   );
 }
